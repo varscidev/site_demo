@@ -1,11 +1,661 @@
-<!DOCTYPE html>
-<html>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Page protégée</title>
+<!-- 2025-07-31 jeu. 17:07 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exploration Interactive du Spectre 2D - Version Simplifiée</title>
+<meta name="author" content="Thomas Lebrat / help of Claude 4" />
+<meta name="generator" content="Org Mode" />
+<link rel="stylesheet" type="text/css" href="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/htmlize.css"/>
+<link rel="stylesheet" type="text/css" href="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/readtheorg.css"/>
+<link rel="stylesheet" type="text/css" href="src/readtheorg_theme/css/search.css"/>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="https://fniessen.github.io/org-html-themes/src/lib/js/jquery.stickytableheaders.min.js"></script>
+<script type="text/javascript" src="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/js/search.js"></script>
+<script type="text/javascript" src="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/js/readtheorg.js"></script>
 </head>
 <body>
-  <h1>Bienvenue !</h1>
-  <p>Cette page est protégée par mot de passe via Netlify.</p>
+<div id="content" class="content">
+<h1 class="title">Exploration Interactive du Spectre 2D - Version Simplifiée</h1>
+<div id="table-of-contents" role="doc-toc">
+<h2>Table of Contents</h2>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#org1ec6f19">1. Introduction</a></li>
+<li><a href="#org4382731">2. Étape 1 : Importation des bibliothèques</a></li>
+<li><a href="#org06318bc">3. Étape 2 : Définition des paramètres</a></li>
+<li><a href="#orgde7cba8">4. Étape 3 : Création de l'image artificielle</a></li>
+<li><a href="#orge25bd31">5. Étape 4 : Pré-calcul des motifs sinusoïdaux</a></li>
+<li><a href="#org821fec9">6. Étape 5 : Calcul de la FFT2 complète (référence)</a></li>
+<li><a href="#org2d7bcde">7. Étape 6 : Initialisation des variables de travail</a></li>
+<li><a href="#orgf85c711">8. Étape 7 : Création de l'interface graphique</a></li>
+<li><a href="#org525711c">9. Étape 8 : Création des widgets interactifs</a></li>
+<li><a href="#org0dc3393">10. Étape 9 : Initialisation des affichages</a></li>
+<li><a href="#orgf7d2199">11. Étape 10 : Fonction principale de mise à jour</a></li>
+<li><a href="#org8c1ec7c">12. Étape 11 : Gestion des interactions utilisateur</a></li>
+<li><a href="#org4854465">13. Étape 12 : Connexion des événements</a></li>
+<li><a href="#org3ee2df5">14. Étape 13 : Lancement de l'application</a></li>
+<li><a href="#orgb2811e2">15. Notes et explications supplémentaires</a>
+<ul>
+<li><a href="#org091e37a">15.1. Principe de fonctionnement</a></li>
+<li><a href="#org69b8726">15.2. Utilisation pédagogique</a></li>
+<li><a href="#org5e35c0e">15.3. Extensions possibles</a></li>
+</ul>
+</li>
+<li><a href="#orgdf16569">16. Instructions d'utilisation Org-mode</a></li>
+</ul>
+</div>
+</div>
+
+<div id="outline-container-org1ec6f19" class="outline-2">
+<h2 id="org1ec6f19"><span class="section-number-2">1.</span> Introduction</h2>
+<div class="outline-text-2" id="text-1">
+<p>
+Ce document présente un programme Python pour explorer visuellement comment fonctionne la transformée de Fourier 2D sur une image artificielle. Chaque étape est décomposée et expliquée pour faciliter l'apprentissage.
+</p>
+</div>
+</div>
+
+<div id="outline-container-org4382731" class="outline-2">
+<h2 id="org4382731"><span class="section-number-2">2.</span> Étape 1 : Importation des bibliothèques</h2>
+<div class="outline-text-2" id="text-2">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128295; &#201;TAPE 1 : IMPORTATION DES BIBLIOTH&#200;QUES
+</span><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Ce programme permet d'explorer visuellement comment fonctionne 
+</span><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">la transform&#233;e de Fourier 2D sur une image artificielle.
+</span>
+<span style="color: #b6a0ff;">import</span> matplotlib
+matplotlib.use(<span style="color: #79a8ff;">'TkAgg'</span>)  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Interface graphique pour l'interactivit&#233;
+</span>
+<span style="color: #b6a0ff;">import</span> numpy <span style="color: #b6a0ff;">as</span> np                    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calculs math&#233;matiques et tableaux
+</span><span style="color: #b6a0ff;">import</span> matplotlib.pyplot <span style="color: #b6a0ff;">as</span> plt       <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Graphiques et visualisation
+</span><span style="color: #b6a0ff;">from</span> matplotlib.widgets <span style="color: #b6a0ff;">import</span> Cursor, Button, Slider  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Widgets interactifs
+</span><span style="color: #b6a0ff;">from</span> mpl_toolkits.axes_grid1 <span style="color: #b6a0ff;">import</span> make_axes_locatable  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise en page
+</span>
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9989; Toutes les biblioth&#232;ques sont charg&#233;es avec succ&#232;s !"</span>)
+</pre>
+</div>
+
+<pre class="example">
+✅ Toutes les bibliothèques sont chargées avec succès !
+</pre>
+
+
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128295; &#201;TAPE 1 : IMPORTATION DES BIBLIOTH&#200;QUES
+</span><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Ce programme permet d'explorer visuellement comment fonctionne 
+</span><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">la transform&#233;e de Fourier 2D sur une image artificielle.
+</span>
+<span style="color: #b6a0ff;">import</span> matplotlib
+matplotlib.use(<span style="color: #79a8ff;">'TkAgg'</span>)  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Interface graphique pour l'interactivit&#233;
+</span>
+<span style="color: #b6a0ff;">import</span> numpy <span style="color: #b6a0ff;">as</span> np                    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calculs math&#233;matiques et tableaux
+</span><span style="color: #b6a0ff;">import</span> matplotlib.pyplot <span style="color: #b6a0ff;">as</span> plt       <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Graphiques et visualisation
+</span><span style="color: #b6a0ff;">from</span> matplotlib.widgets <span style="color: #b6a0ff;">import</span> Cursor, Button, Slider  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Widgets interactifs
+</span><span style="color: #b6a0ff;">from</span> mpl_toolkits.axes_grid1 <span style="color: #b6a0ff;">import</span> make_axes_locatable  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise en page
+</span>
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9989; Toutes les biblioth&#232;ques sont charg&#233;es avec succ&#232;s !"</span>)
+</pre>
+</div>
+
+<pre class="example">
+✅ Toutes les bibliothèques sont chargées avec succès !
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org06318bc" class="outline-2">
+<h2 id="org06318bc"><span class="section-number-2">3.</span> Étape 2 : Définition des paramètres</h2>
+<div class="outline-text-2" id="text-3">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128208; &#201;TAPE 2 : D&#201;FINITION DES PARAM&#200;TRES
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Dimensions de l'image &#224; analyser
+</span><span style="color: #00d3d0;">HAUTEUR</span> <span style="color: #ffffff;">=</span> 100  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Nombre de pixels en hauteur
+</span><span style="color: #00d3d0;">LARGEUR</span> <span style="color: #ffffff;">=</span> 100  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Nombre de pixels en largeur
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Param&#232;tres pour l'analyse fr&#233;quentielle
+</span><span style="color: #00d3d0;">FREQUENCE_MAX</span> <span style="color: #ffffff;">=</span> 20    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Fr&#233;quence maximale &#224; analyser
+</span><span style="color: #00d3d0;">NOMBRE_FREQUENCES</span> <span style="color: #ffffff;">=</span> 41  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Nombre de points de fr&#233;quence &#224; tester
+</span>
+<span style="color: #f78fe7;">print</span>(f<span style="color: #79a8ff;">"&#128207; Image : </span>{HAUTEUR}<span style="color: #79a8ff;">&#215;</span>{LARGEUR}<span style="color: #79a8ff;"> pixels"</span>)
+<span style="color: #f78fe7;">print</span>(f<span style="color: #79a8ff;">"&#128269; Analyse sur </span>{NOMBRE_FREQUENCES}<span style="color: #79a8ff;"> fr&#233;quences de -</span>{FREQUENCE_MAX}<span style="color: #79a8ff;"> &#224; +</span>{FREQUENCE_MAX}<span style="color: #79a8ff;">"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Cr&#233;ation des grilles de fr&#233;quences
+</span><span style="color: #00d3d0;">frequences_x</span> <span style="color: #ffffff;">=</span> np.linspace(<span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX, NOMBRE_FREQUENCES)
+<span style="color: #00d3d0;">frequences_y</span> <span style="color: #ffffff;">=</span> np.linspace(<span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX, NOMBRE_FREQUENCES)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Grille de coordonn&#233;es pour l'image
+</span><span style="color: #00d3d0;">coordonnees_x</span>, <span style="color: #00d3d0;">coordonnees_y</span> <span style="color: #ffffff;">=</span> np.meshgrid(np.arange(LARGEUR), np.arange(HAUTEUR))
+</pre>
+</div>
+
+<pre class="example">
+📏 Image : 100×100 pixels
+🔍 Analyse sur 41 fréquences de -20 à +20
+</pre>
+</div>
+</div>
+
+<div id="outline-container-orgde7cba8" class="outline-2">
+<h2 id="orgde7cba8"><span class="section-number-2">4.</span> Étape 3 : Création de l'image artificielle</h2>
+<div class="outline-text-2" id="text-4">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128444;&#65039; &#201;TAPE 3 : CR&#201;ATION DE L'IMAGE ARTIFICIELLE
+</span><span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#127912; Cr&#233;ation de l'image artificielle..."</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Pour avoir des r&#233;sultats reproductibles
+</span>np.random.seed(1)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Image de base : une bande verticale au centre
+</span><span style="color: #00d3d0;">image</span> <span style="color: #ffffff;">=</span> np.zeros((HAUTEUR, LARGEUR))  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Image noire de d&#233;part
+</span><span style="color: #00d3d0;">image</span>[:, 40:60] <span style="color: #ffffff;">=</span> 1.0  <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Bande blanche verticale (colonnes 40 &#224; 59)
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Ajout d'un peu de bruit pour rendre l'exemple plus r&#233;aliste
+</span><span style="color: #00d3d0;">bruit</span> <span style="color: #ffffff;">=</span> 0.2 <span style="color: #ffffff;">*</span> np.random.randn(HAUTEUR, LARGEUR)
+<span style="color: #00d3d0;">image</span> <span style="color: #ffffff;">=</span> image <span style="color: #ffffff;">+</span> bruit
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9989; Image cr&#233;&#233;e : bande verticale avec un peu de bruit"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🎨 Création de l'image artificielle...
+✅ Image créée : bande verticale avec un peu de bruit
+</pre>
+</div>
+</div>
+
+<div id="outline-container-orge25bd31" class="outline-2">
+<h2 id="orge25bd31"><span class="section-number-2">5.</span> Étape 4 : Pré-calcul des motifs sinusoïdaux</h2>
+<div class="outline-text-2" id="text-5">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#127754; &#201;TAPE 4 : PR&#201;-CALCUL DES MOTIFS SINUSO&#207;DAUX
+</span><span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9881;&#65039; Pr&#233;-calcul des motifs cosinus et sinus..."</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Tableaux pour stocker tous les motifs pr&#233;-calcul&#233;s
+</span><span style="color: #00d3d0;">motifs_cosinus</span> <span style="color: #ffffff;">=</span> np.zeros((NOMBRE_FREQUENCES, NOMBRE_FREQUENCES, HAUTEUR, LARGEUR), dtype<span style="color: #ffffff;">=</span>np.float32)
+<span style="color: #00d3d0;">motifs_sinus</span> <span style="color: #ffffff;">=</span> np.zeros((NOMBRE_FREQUENCES, NOMBRE_FREQUENCES, HAUTEUR, LARGEUR), dtype<span style="color: #ffffff;">=</span>np.float32)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Boucle sur toutes les combinaisons de fr&#233;quences
+</span><span style="color: #b6a0ff;">for</span> i, freq_x <span style="color: #b6a0ff;">in</span> <span style="color: #f78fe7;">enumerate</span>(frequences_x):
+    <span style="color: #b6a0ff;">for</span> j, freq_y <span style="color: #b6a0ff;">in</span> <span style="color: #f78fe7;">enumerate</span>(frequences_y):
+        <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calcul de la phase pour cette combinaison de fr&#233;quences
+</span>        <span style="color: #00d3d0;">phase</span> <span style="color: #ffffff;">=</span> 2 <span style="color: #ffffff;">*</span> np.pi <span style="color: #ffffff;">*</span> (freq_x <span style="color: #ffffff;">*</span> coordonnees_x <span style="color: #ffffff;">/</span> LARGEUR <span style="color: #ffffff;">+</span> freq_y <span style="color: #ffffff;">*</span> coordonnees_y <span style="color: #ffffff;">/</span> HAUTEUR)
+
+        <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Stockage des motifs cosinus et sinus
+</span>        <span style="color: #00d3d0;">motifs_cosinus</span>[<span style="color: #00d3d0;">j</span>, <span style="color: #00d3d0;">i</span>] <span style="color: #ffffff;">=</span> np.cos(phase)
+        <span style="color: #00d3d0;">motifs_sinus</span>[<span style="color: #00d3d0;">j</span>, <span style="color: #00d3d0;">i</span>] <span style="color: #ffffff;">=</span> np.sin(phase)
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9989; Tous les motifs sont pr&#233;-calcul&#233;s et stock&#233;s en m&#233;moire"</span>)
+</pre>
+</div>
+
+<pre class="example">
+⚙️ Pré-calcul des motifs cosinus et sinus...
+✅ Tous les motifs sont pré-calculés et stockés en mémoire
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org821fec9" class="outline-2">
+<h2 id="org821fec9"><span class="section-number-2">6.</span> Étape 5 : Calcul de la FFT2 complète (référence)</h2>
+<div class="outline-text-2" id="text-6">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128202; &#201;TAPE 5 : CALCUL DE LA FFT2 COMPL&#200;TE (R&#201;F&#201;RENCE)
+</span><span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128300; Calcul de la transform&#233;e de Fourier 2D compl&#232;te..."</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Transform&#233;e de Fourier 2D de l'image
+</span><span style="color: #00d3d0;">fft_complete</span> <span style="color: #ffffff;">=</span> np.fft.fftshift(np.fft.fft2(image))
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calcul du spectre de magnitude (en &#233;chelle logarithmique pour la visualisation)
+</span><span style="color: #00d3d0;">spectre_magnitude</span> <span style="color: #ffffff;">=</span> np.log1p(np.<span style="color: #f78fe7;">abs</span>(fft_complete))
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9989; FFT2 calcul&#233;e - elle servira de r&#233;f&#233;rence"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🔬 Calcul de la transformée de Fourier 2D complète...
+✅ FFT2 calculée - elle servira de référence
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org2d7bcde" class="outline-2">
+<h2 id="org2d7bcde"><span class="section-number-2">7.</span> Étape 6 : Initialisation des variables de travail</h2>
+<div class="outline-text-2" id="text-7">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128190; &#201;TAPE 6 : INITIALISATION DES VARIABLES DE TRAVAIL
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Tableau pour stocker le spectre reconstruit point par point
+</span><span style="color: #00d3d0;">spectre_reconstruit</span> <span style="color: #ffffff;">=</span> np.zeros((NOMBRE_FREQUENCES, NOMBRE_FREQUENCES), dtype<span style="color: #ffffff;">=</span>np.float32)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Variables pour l'animation automatique
+</span><span style="color: #00d3d0;">mode_automatique</span> <span style="color: #ffffff;">=</span> <span style="color: #00bcff;">False</span>
+<span style="color: #00d3d0;">indice_x_auto</span> <span style="color: #ffffff;">=</span> 0
+<span style="color: #00d3d0;">indice_y_auto</span> <span style="color: #ffffff;">=</span> 0
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128295; Variables de travail initialis&#233;es"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🔧 Variables de travail initialisées
+</pre>
+</div>
+</div>
+
+<div id="outline-container-orgf85c711" class="outline-2">
+<h2 id="orgf85c711"><span class="section-number-2">8.</span> Étape 7 : Création de l'interface graphique</h2>
+<div class="outline-text-2" id="text-8">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#127912; &#201;TAPE 7 : CR&#201;ATION DE L'INTERFACE GRAPHIQUE
+</span><span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128444;&#65039; Cr&#233;ation de l'interface graphique..."</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Fen&#234;tre principale
+</span><span style="color: #00d3d0;">figure</span> <span style="color: #ffffff;">=</span> plt.figure(figsize<span style="color: #ffffff;">=</span>(16, 9))
+figure.suptitle(<span style="color: #79a8ff;">"Exploration interactive du spectre 2D (cos + sin + auto + y-slider)"</span>, fontsize<span style="color: #ffffff;">=</span>14)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Organisation en grille 3&#215;4
+</span><span style="color: #00d3d0;">grille</span> <span style="color: #ffffff;">=</span> figure.add_gridspec(3, 4)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">D&#233;finition des sous-graphiques
+</span><span style="color: #00d3d0;">axe_image_originale</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[0, 0])
+<span style="color: #00d3d0;">axe_motif_cosinus</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[0, 1])
+<span style="color: #00d3d0;">axe_produit</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[0, 2])
+<span style="color: #00d3d0;">axe_spectre_fft</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[0, 3])
+<span style="color: #00d3d0;">axe_coupe_ligne</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[1, 0:2])
+<span style="color: #00d3d0;">axe_somme_cumulee</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[1, 2:4])
+<span style="color: #00d3d0;">axe_spectre_reconstruit</span> <span style="color: #ffffff;">=</span> figure.add_subplot(grille[2, 1:3])
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#127912; Grille de sous-graphiques cr&#233;&#233;e"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🖼️ Création de l'interface graphique...
+🎨 Grille de sous-graphiques créée
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org525711c" class="outline-2">
+<h2 id="org525711c"><span class="section-number-2">9.</span> Étape 8 : Création des widgets interactifs</h2>
+<div class="outline-text-2" id="text-9">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#127899;&#65039; &#201;TAPE 8 : CR&#201;ATION DES WIDGETS INTERACTIFS
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Bouton pour l'animation automatique
+</span><span style="color: #00d3d0;">zone_bouton</span> <span style="color: #ffffff;">=</span> figure.add_axes([0.01, 0.01, 0.1, 0.05])
+<span style="color: #00d3d0;">bouton_lecture</span> <span style="color: #ffffff;">=</span> Button(zone_bouton, <span style="color: #79a8ff;">"Lecture auto"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Curseur pour s&#233;lectionner la ligne y &#224; analyser
+</span><span style="color: #00d3d0;">zone_curseur</span> <span style="color: #ffffff;">=</span> figure.add_axes([0.25, 0.01, 0.5, 0.03])
+<span style="color: #00d3d0;">curseur_y</span> <span style="color: #ffffff;">=</span> Slider(zone_curseur, <span style="color: #79a8ff;">'Ligne y'</span>, 0, HAUTEUR<span style="color: #ffffff;">-</span>1, valinit<span style="color: #ffffff;">=</span>HAUTEUR<span style="color: #ffffff;">//</span>2, valstep<span style="color: #ffffff;">=</span>1)
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#127899;&#65039; Widgets interactifs cr&#233;&#233;s"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🎛️ Widgets interactifs créés
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org0dc3393" class="outline-2">
+<h2 id="org0dc3393"><span class="section-number-2">10.</span> Étape 9 : Initialisation des affichages</h2>
+<div class="outline-text-2" id="text-10">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128444;&#65039; &#201;TAPE 9 : INITIALISATION DES AFFICHAGES
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Image originale
+</span><span style="color: #00d3d0;">affichage_image</span> <span style="color: #ffffff;">=</span> axe_image_originale.imshow(image, cmap<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'gray'</span>)
+axe_image_originale.set_title(<span style="color: #79a8ff;">"Image originale"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Motif cosinus (vide au d&#233;but)
+</span><span style="color: #00d3d0;">affichage_motif</span> <span style="color: #ffffff;">=</span> axe_motif_cosinus.imshow(np.zeros_like(image), cmap<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'RdBu'</span>, vmin<span style="color: #ffffff;">=-</span>1, vmax<span style="color: #ffffff;">=</span>1)
+axe_motif_cosinus.set_title(<span style="color: #79a8ff;">"Motif cosinus"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Produit image &#215; motif (vide au d&#233;but)
+</span><span style="color: #00d3d0;">affichage_produit</span> <span style="color: #ffffff;">=</span> axe_produit.imshow(np.zeros_like(image), cmap<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'seismic'</span>, vmin<span style="color: #ffffff;">=-</span>1, vmax<span style="color: #ffffff;">=</span>1)
+axe_produit.set_title(<span style="color: #79a8ff;">"Produit image &#215; motif"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Spectre FFT2 complet (r&#233;f&#233;rence)
+</span><span style="color: #00d3d0;">affichage_spectre_fft</span> <span style="color: #ffffff;">=</span> axe_spectre_fft.imshow(
+    spectre_magnitude, cmap<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'inferno'</span>, origin<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'lower'</span>,
+    extent<span style="color: #ffffff;">=</span>[<span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX, <span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX]
+)
+axe_spectre_fft.set_title(<span style="color: #79a8ff;">"Spectre FFT2 complet (r&#233;f&#233;rence)"</span>)
+axe_spectre_fft.set_xlabel(<span style="color: #79a8ff;">"Fr&#233;quence X"</span>)
+axe_spectre_fft.set_ylabel(<span style="color: #79a8ff;">"Fr&#233;quence Y"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Marqueur pour la fr&#233;quence s&#233;lectionn&#233;e
+</span><span style="color: #00d3d0;">marqueur_frequence</span>, <span style="color: #ffffff;">=</span> axe_spectre_fft.plot([0], [0], <span style="color: #79a8ff;">'wo'</span>, markerfacecolor<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'none'</span>, markersize<span style="color: #ffffff;">=</span>10)
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128444;&#65039; Affichages principaux initialis&#233;s"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🖼️ Affichages principaux initialisés
+</pre>
+
+
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Suite de l'&#233;tape 9 : graphiques de droite
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Graphique de la coupe horizontale
+</span><span style="color: #00d3d0;">ligne_coupe</span>, <span style="color: #ffffff;">=</span> axe_coupe_ligne.plot([], [], label<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">"Coupe de la ligne y s&#233;lectionn&#233;e"</span>)
+axe_coupe_ligne.set_ylim(<span style="color: #ffffff;">-</span>2, 2)
+axe_coupe_ligne.set_xlim(0, LARGEUR)
+axe_coupe_ligne.legend()
+axe_coupe_ligne.set_title(<span style="color: #79a8ff;">"Valeurs du produit sur une ligne"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Graphique de la somme cumul&#233;e
+</span><span style="color: #00d3d0;">ligne_cumul</span>, <span style="color: #ffffff;">=</span> axe_somme_cumulee.plot([], [], label<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">"Somme cumul&#233;e"</span>)
+axe_somme_cumulee.set_ylim(<span style="color: #ffffff;">-</span>50, 50)
+axe_somme_cumulee.set_xlim(0, LARGEUR)
+axe_somme_cumulee.legend()
+axe_somme_cumulee.set_title(<span style="color: #79a8ff;">"Int&#233;gration progressive"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Spectre reconstruit
+</span><span style="color: #00d3d0;">affichage_reconstruit</span> <span style="color: #ffffff;">=</span> axe_spectre_reconstruit.imshow(
+    np.zeros_like(spectre_reconstruit), cmap<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'inferno'</span>, origin<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'lower'</span>,
+    extent<span style="color: #ffffff;">=</span>[<span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX, <span style="color: #ffffff;">-</span>FREQUENCE_MAX, FREQUENCE_MAX], 
+    vmin<span style="color: #ffffff;">=</span>0, vmax<span style="color: #ffffff;">=</span>5
+)
+axe_spectre_reconstruit.set_title(<span style="color: #79a8ff;">"Spectre reconstruit point par point"</span>)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Barre de couleur pour le spectre reconstruit
+</span><span style="color: #00d3d0;">diviseur</span> <span style="color: #ffffff;">=</span> make_axes_locatable(axe_spectre_reconstruit)
+<span style="color: #00d3d0;">axe_barre_couleur</span> <span style="color: #ffffff;">=</span> diviseur.append_axes(<span style="color: #79a8ff;">"right"</span>, size<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">"5%"</span>, pad<span style="color: #ffffff;">=</span>0.05)
+<span style="color: #00d3d0;">barre_couleur</span> <span style="color: #ffffff;">=</span> figure.colorbar(affichage_reconstruit, cax<span style="color: #ffffff;">=</span>axe_barre_couleur)
+barre_couleur.set_label(<span style="color: #79a8ff;">"Intensit&#233; (&#233;chelle log)"</span>)
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128444;&#65039; Tous les affichages sont initialis&#233;s"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🖼️ Tous les affichages sont initialisés
+</pre>
+</div>
+</div>
+
+<div id="outline-container-orgf7d2199" class="outline-2">
+<h2 id="orgf7d2199"><span class="section-number-2">11.</span> Étape 10 : Fonction principale de mise à jour</h2>
+<div class="outline-text-2" id="text-11">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#9881;&#65039; &#201;TAPE 10 : FONCTION PRINCIPALE DE MISE &#192; JOUR
+</span>
+<span style="color: #b6a0ff;">def</span> <span style="color: #feacd0;">mettre_a_jour_affichage</span>(indice_x, indice_y):
+    <span style="color: #9ac8e0;">"""
+    Met &#224; jour tous les affichages pour une fr&#233;quence donn&#233;e.
+
+    Param&#232;tres:
+        indice_x : indice de la fr&#233;quence X dans le tableau
+        indice_y : indice de la fr&#233;quence Y dans le tableau
+    """</span>
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">R&#233;cup&#233;ration des fr&#233;quences correspondantes
+</span>    <span style="color: #00d3d0;">freq_x</span> <span style="color: #ffffff;">=</span> frequences_x[indice_x]
+    <span style="color: #00d3d0;">freq_y</span> <span style="color: #ffffff;">=</span> frequences_y[indice_y]
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">R&#233;cup&#233;ration des motifs pr&#233;-calcul&#233;s
+</span>    <span style="color: #00d3d0;">motif_cos</span> <span style="color: #ffffff;">=</span> motifs_cosinus[indice_y, indice_x]
+    <span style="color: #00d3d0;">motif_sin</span> <span style="color: #ffffff;">=</span> motifs_sinus[indice_y, indice_x]
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calcul de la projection complexe (partie r&#233;elle + partie imaginaire)
+</span>    <span style="color: #00d3d0;">projection_reelle</span> <span style="color: #ffffff;">=</span> np.<span style="color: #f78fe7;">sum</span>(image <span style="color: #ffffff;">*</span> motif_cos)      <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Produit scalaire avec cosinus
+</span>    <span style="color: #00d3d0;">projection_imaginaire</span> <span style="color: #ffffff;">=</span> np.<span style="color: #f78fe7;">sum</span>(image <span style="color: #ffffff;">*</span> motif_sin)   <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Produit scalaire avec sinus
+</span>    <span style="color: #00d3d0;">projection_complexe</span> <span style="color: #ffffff;">=</span> projection_reelle <span style="color: #ffffff;">+</span> 1j <span style="color: #ffffff;">*</span> projection_imaginaire
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Stockage de l'amplitude dans le spectre reconstruit
+</span>    <span style="color: #00d3d0;">spectre_reconstruit</span>[<span style="color: #00d3d0;">indice_y</span>, <span style="color: #00d3d0;">indice_x</span>] <span style="color: #ffffff;">=</span> np.<span style="color: #f78fe7;">abs</span>(projection_complexe)
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Calcul du produit pour visualisation
+</span>    <span style="color: #00d3d0;">produit_image_motif</span> <span style="color: #ffffff;">=</span> image <span style="color: #ffffff;">*</span> motif_cos
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Extraction d'une ligne horizontale pour analyse d&#233;taill&#233;e
+</span>    <span style="color: #00d3d0;">ligne_selectionnee</span> <span style="color: #ffffff;">=</span> <span style="color: #f78fe7;">int</span>(curseur_y.val)
+    <span style="color: #00d3d0;">valeurs_ligne</span> <span style="color: #ffffff;">=</span> produit_image_motif[ligne_selectionnee, :]
+    <span style="color: #00d3d0;">somme_cumulative</span> <span style="color: #ffffff;">=</span> np.cumsum(valeurs_ligne)
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise &#224; jour de tous les affichages
+</span>    affichage_motif.set_data(motif_cos)
+    affichage_produit.set_data(produit_image_motif)
+    affichage_reconstruit.set_data(np.log1p(spectre_reconstruit))
+
+    ligne_coupe.set_data(np.arange(LARGEUR), valeurs_ligne)
+    ligne_cumul.set_data(np.arange(LARGEUR), somme_cumulative)
+    marqueur_frequence.set_data([freq_x], [freq_y])
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise &#224; jour du titre avec les fr&#233;quences actuelles
+</span>    axe_motif_cosinus.set_title(f<span style="color: #79a8ff;">"Motif : fx=</span>{freq_x:.2f}<span style="color: #79a8ff;">, fy=</span>{freq_y:.2f}<span style="color: #79a8ff;">"</span>)
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Rafra&#238;chissement de l'affichage
+</span>    figure.canvas.draw_idle()
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9881;&#65039; Fonction de mise &#224; jour d&#233;finie"</span>)
+</pre>
+</div>
+
+<pre class="example">
+⚙️ Fonction de mise à jour définie
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org8c1ec7c" class="outline-2">
+<h2 id="org8c1ec7c"><span class="section-number-2">12.</span> Étape 11 : Gestion des interactions utilisateur</h2>
+<div class="outline-text-2" id="text-12">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128433;&#65039; &#201;TAPE 11 : GESTION DES INTERACTIONS UTILISATEUR
+</span>
+<span style="color: #b6a0ff;">def</span> <span style="color: #feacd0;">gerer_clic_souris</span>(event):
+    <span style="color: #9ac8e0;">"""G&#232;re les clics de souris sur le spectre FFT."""</span>
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">V&#233;rifier que le clic est dans la bonne zone
+</span>    <span style="color: #b6a0ff;">if</span> event.inaxes <span style="color: #ffffff;">!=</span> axe_spectre_fft:
+        <span style="color: #b6a0ff;">return</span>
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">R&#233;cup&#233;ration des coordonn&#233;es du clic
+</span>    <span style="color: #00d3d0;">freq_x_cliquee</span> <span style="color: #ffffff;">=</span> event.xdata
+    <span style="color: #00d3d0;">freq_y_cliquee</span> <span style="color: #ffffff;">=</span> event.ydata
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Recherche des indices les plus proches
+</span>    <span style="color: #00d3d0;">indice_x</span> <span style="color: #ffffff;">=</span> np.argmin(np.<span style="color: #f78fe7;">abs</span>(frequences_x <span style="color: #ffffff;">-</span> freq_x_cliquee))
+    <span style="color: #00d3d0;">indice_y</span> <span style="color: #ffffff;">=</span> np.argmin(np.<span style="color: #f78fe7;">abs</span>(frequences_y <span style="color: #ffffff;">-</span> freq_y_cliquee))
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise &#224; jour de l'affichage
+</span>    mettre_a_jour_affichage(indice_x, indice_y)
+
+<span style="color: #b6a0ff;">def</span> <span style="color: #feacd0;">etape_animation_automatique</span>(event<span style="color: #ffffff;">=</span><span style="color: #00bcff;">None</span>):
+    <span style="color: #9ac8e0;">"""G&#232;re une &#233;tape de l'animation automatique."""</span>
+    <span style="color: #b6a0ff;">global</span> indice_x_auto, indice_y_auto, mode_automatique
+
+    <span style="color: #b6a0ff;">if</span> <span style="color: #b6a0ff;">not</span> mode_automatique:
+        <span style="color: #b6a0ff;">return</span>
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise &#224; jour pour la position actuelle
+</span>    mettre_a_jour_affichage(indice_x_auto, indice_y_auto)
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Passage &#224; la position suivante
+</span>    <span style="color: #00d3d0;">indice_x_auto</span> <span style="color: #ffffff;">+=</span> 1
+    <span style="color: #b6a0ff;">if</span> indice_x_auto <span style="color: #ffffff;">&gt;=</span> NOMBRE_FREQUENCES:
+        <span style="color: #00d3d0;">indice_x_auto</span> <span style="color: #ffffff;">=</span> 0
+        <span style="color: #00d3d0;">indice_y_auto</span> <span style="color: #ffffff;">+=</span> 1
+        <span style="color: #b6a0ff;">if</span> indice_y_auto <span style="color: #ffffff;">&gt;=</span> NOMBRE_FREQUENCES:
+            <span style="color: #00d3d0;">mode_automatique</span> <span style="color: #ffffff;">=</span> <span style="color: #00bcff;">False</span>
+            <span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#127937; Animation automatique termin&#233;e !"</span>)
+            <span style="color: #b6a0ff;">return</span>
+
+    <span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Programmation de la prochaine &#233;tape
+</span>    <span style="color: #00d3d0;">minuteur</span> <span style="color: #ffffff;">=</span> figure.canvas.new_timer(interval<span style="color: #ffffff;">=</span>30)
+    minuteur.add_callback(etape_animation_automatique)
+    minuteur.start()
+
+<span style="color: #b6a0ff;">def</span> <span style="color: #feacd0;">demarrer_animation_automatique</span>(event):
+    <span style="color: #9ac8e0;">"""D&#233;marre l'animation automatique."""</span>
+    <span style="color: #b6a0ff;">global</span> mode_automatique, indice_x_auto, indice_y_auto
+
+    <span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#9654;&#65039; D&#233;marrage de l'animation automatique..."</span>)
+    <span style="color: #00d3d0;">mode_automatique</span> <span style="color: #ffffff;">=</span> <span style="color: #00bcff;">True</span>
+    <span style="color: #00d3d0;">indice_x_auto</span> <span style="color: #ffffff;">=</span> 0
+    <span style="color: #00d3d0;">indice_y_auto</span> <span style="color: #ffffff;">=</span> 0
+    etape_animation_automatique()
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128433;&#65039; Gestionnaires d'interactions d&#233;finis"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🖱️ Gestionnaires d'interactions définis
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org4854465" class="outline-2">
+<h2 id="org4854465"><span class="section-number-2">13.</span> Étape 12 : Connexion des événements</h2>
+<div class="outline-text-2" id="text-13">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128279; &#201;TAPE 12 : CONNEXION DES &#201;V&#201;NEMENTS
+</span>
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Connexion des gestionnaires d'&#233;v&#233;nements
+</span>figure.canvas.mpl_connect(<span style="color: #79a8ff;">'button_press_event'</span>, gerer_clic_souris)
+bouton_lecture.on_clicked(demarrer_animation_automatique)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Curseur de r&#233;ticule sur le spectre pour faciliter la s&#233;lection
+</span><span style="color: #00d3d0;">curseur_reticule</span> <span style="color: #ffffff;">=</span> Cursor(axe_spectre_fft, useblit<span style="color: #ffffff;">=</span><span style="color: #00bcff;">True</span>, color<span style="color: #ffffff;">=</span><span style="color: #79a8ff;">'white'</span>, linewidth<span style="color: #ffffff;">=</span>1)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Mise &#224; jour automatique quand le curseur y change
+</span>curseur_y.on_changed(<span style="color: #b6a0ff;">lambda</span> val: figure.canvas.draw_idle())
+
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128279; Tous les &#233;v&#233;nements sont connect&#233;s"</span>)
+</pre>
+</div>
+
+<pre class="example">
+🔗 Tous les événements sont connectés
+</pre>
+</div>
+</div>
+
+<div id="outline-container-org3ee2df5" class="outline-2">
+<h2 id="org3ee2df5"><span class="section-number-2">14.</span> Étape 13 : Lancement de l'application</h2>
+<div class="outline-text-2" id="text-14">
+<div class="org-src-container">
+<pre class="src src-python"><span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">&#128640; &#201;TAPE 13 : LANCEMENT DE L'APPLICATION
+</span>
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"</span><span style="color: #00bcff;">\n</span><span style="color: #79a8ff;">"</span> <span style="color: #ffffff;">+</span> <span style="color: #79a8ff;">"="</span><span style="color: #ffffff;">*</span>60)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#127881; INTERFACE PR&#202;TE !"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"="</span><span style="color: #ffffff;">*</span>60)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"&#128161; Instructions d'utilisation :"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"   &#8226; Cliquez sur le spectre FFT pour explorer une fr&#233;quence"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"   &#8226; Utilisez le bouton 'Lecture auto' pour parcourir automatiquement"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"   &#8226; Ajustez le curseur 'Ligne y' pour changer la ligne analys&#233;e"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"   &#8226; Observez comment chaque fr&#233;quence contribue au spectre final"</span>)
+<span style="color: #f78fe7;">print</span>(<span style="color: #79a8ff;">"="</span><span style="color: #ffffff;">*</span>60)
+
+<span style="color: #ff9f80;"># </span><span style="color: #ff9f80;">Ajustement automatique de la mise en page et lancement
+</span>plt.tight_layout()
+plt.show()
+</pre>
+</div>
+
+<pre class="example" id="org44caef8">
+
+============================================================
+🎉 INTERFACE PRÊTE !
+============================================================
+💡 Instructions d'utilisation :
+   • Cliquez sur le spectre FFT pour explorer une fréquence
+   • Utilisez le bouton 'Lecture auto' pour parcourir automatiquement
+   • Ajustez le curseur 'Ligne y' pour changer la ligne analysée
+   • Observez comment chaque fréquence contribue au spectre final
+============================================================
+</pre>
+</div>
+</div>
+
+<div id="outline-container-orgb2811e2" class="outline-2">
+<h2 id="orgb2811e2"><span class="section-number-2">15.</span> Notes et explications supplémentaires</h2>
+<div class="outline-text-2" id="text-15">
+</div>
+<div id="outline-container-org091e37a" class="outline-3">
+<h3 id="org091e37a"><span class="section-number-3">15.1.</span> Principe de fonctionnement</h3>
+<div class="outline-text-3" id="text-15-1">
+<p>
+Ce programme illustre le principe de la transformée de Fourier 2D en décomposant le processus :
+</p>
+
+<ol class="org-ol">
+<li><b><b>Image source</b></b> : Une bande verticale avec du bruit</li>
+<li><b><b>Motifs de test</b></b> : Fonctions cosinus et sinus de différentes fréquences</li>
+<li><b><b>Projection</b></b> : Calcul du produit scalaire entre l'image et chaque motif</li>
+<li><b><b>Reconstruction</b></b> : Assemblage progressif du spectre fréquentiel</li>
+</ol>
+</div>
+</div>
+
+<div id="outline-container-org69b8726" class="outline-3">
+<h3 id="org69b8726"><span class="section-number-3">15.2.</span> Utilisation pédagogique</h3>
+<div class="outline-text-3" id="text-15-2">
+<ul class="org-ul">
+<li>Chaque étape peut être exécutée indépendamment</li>
+<li>Les variables sont conservées dans la session Python</li>
+<li>L'interface interactive permet l'exploration en temps réel</li>
+<li>Les commentaires facilitent la compréhension du code</li>
+</ul>
+</div>
+</div>
+
+<div id="outline-container-org5e35c0e" class="outline-3">
+<h3 id="org5e35c0e"><span class="section-number-3">15.3.</span> Extensions possibles</h3>
+<div class="outline-text-3" id="text-15-3">
+<ul class="org-ul">
+<li>Modifier les paramètres pour tester différentes configurations</li>
+<li>Changer l'image source pour voir l'effet sur le spectre</li>
+<li>Ajouter d'autres types de visualisations</li>
+<li>Implémenter d'autres transformées (DCT, etc.)</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div id="outline-container-orgdf16569" class="outline-2">
+<h2 id="orgdf16569"><span class="section-number-2">16.</span> Instructions d'utilisation Org-mode</h2>
+<div class="outline-text-2" id="text-16">
+<p>
+Pour utiliser ce fichier dans Emacs avec Org-mode :
+</p>
+
+<ol class="org-ol">
+<li>Sauvegardez ce contenu dans un fichier `.org`</li>
+<li>Ouvrez le fichier dans Emacs</li>
+<li>Utilisez `C-c C-c` sur chaque bloc de code pour l'exécuter</li>
+<li>La session Python nommée "spectral" conserve toutes les variables entre les blocs</li>
+<li>Utilisez `TAB` pour plier/déplier les sections</li>
+<li>Utilisez `S-TAB` pour une vue d'ensemble de la structure</li>
+</ol>
+
+<blockquote>
+<p>
+<b>Astuce</b> : Vous pouvez exécuter tous les blocs d'un coup avec `C-c C-v b` (org-babel-execute-buffer)
+</p>
+</blockquote>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<p class="date">Date: 2025-07-31 jeu. 00:00</p>
+<p class="author">Author: Thomas Lebrat / help of Claude 4</p>
+<p class="date">Created: 2025-07-31 jeu. 17:07</p>
+<p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
+</div>
 </body>
 </html>
